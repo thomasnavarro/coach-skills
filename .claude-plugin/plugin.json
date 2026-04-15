@@ -1,0 +1,12 @@
+{
+  "name": "coach-skills",
+  "description": "Production-grade running and trail coaching skills for AI agents — covering the full training lifecycle from intake to race day recovery.",
+  "version": "1.0.0",
+  "author": {
+    "name": "coach-skills contributors"
+  },
+  "homepage": "https://github.com/thomasnavarro/coach-skills",
+  "repository": "https://github.com/thomasnavarro/coach-skills",
+  "license": "MIT",
+  "commands": "./.claude/commands"
+}
