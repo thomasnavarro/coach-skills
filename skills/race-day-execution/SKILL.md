@@ -1,6 +1,6 @@
 ---
 name: race-day-execution
-description: Use in the final 72 h before a race to produce pacing plan, fueling plan, warm-up protocol, gear list, mental cues, and contingency rules. Applies to all runners. Skip for C-races — treat as a training session with race-day logistics.
+description: Use when producing the race-day playbook in the final 72 h before a race — pacing plan, fueling plan, warm-up protocol, gear list, mental cues, and contingency rules. Applies to all runners. Skip for C-races — treat as a training session with race-day logistics.
 ---
 
 ## Overview

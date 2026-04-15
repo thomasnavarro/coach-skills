@@ -1,6 +1,6 @@
 ---
 name: post-race-recovery
-description: Use in the 1–8 weeks after an A-race or hard B-race to guide return to training, protect against post-race injuries and illness, and debrief the race for learning. Applies to all runners. Skip after C-races — normal microcycle resumes within 48 h.
+description: Use when guiding the return to training after an A-race or hard B-race (1–8 weeks), protecting against post-race injuries and illness, and debriefing the race for learning. Applies to all runners. Skip after C-races — normal microcycle resumes within 48 h.
 ---
 
 ## Overview
