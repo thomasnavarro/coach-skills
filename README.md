@@ -1,14 +1,13 @@
 # coach-skills
 
-Production-grade running and trail coaching skills for AI coding agents —
-covering the full training lifecycle from athlete intake to race day recovery.
+Scientifically-grounded running and trail coaching skills for AI agents —
+from athlete intake to race-day execution.
 
-`coach-skills` turns any Claude agent into a scientifically-grounded coach for
+`coach-skills` turns any Claude agent into an evidence-based coach for
 road runners (5k → marathon), trail runners (short → ultra), from first-time
-beginners to advanced athletes. It is modeled after
-[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — same
-rigor, same anatomy, same "process, not prose" philosophy — applied to
-endurance sport.
+beginners to advanced athletes. Built around a skill-as-workflow philosophy —
+numbered steps, checkpoints, verification, and red flags — applied to
+endurance coaching.
 
 ## What's inside
 
@@ -100,7 +99,7 @@ picks the right one based on the user's intent.
 - **Process, not prose.** Every skill is a workflow with numbered steps,
   checkpoints and verification, not a textbook.
 - **Specific, verifiable, battle-tested, minimal** — the four quality gates
-  inherited from `addyosmani/agent-skills`.
+  this project enforces.
 - **Honesty over optimism.** Skills flag overtraining, injury risk and RED-S
   markers proactively. They refer athletes to qualified professionals when
   needed — an agent is not a substitute for a physician or physiotherapist.

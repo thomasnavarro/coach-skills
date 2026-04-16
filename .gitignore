@@ -1,0 +1,25 @@
+# Claude Code
+.claude/plans
+.claude/settings.local.json
+
+# Strava tokens (secrets)
+scripts/.strava-tokens.json
+
+# Personal athlete data
+ATHLETE.md
+RACE-DAY.md
+
+# Internal dev docs
+docs/SPEC-v2.md
+docs/PLAN-implementation.md
+docs/ideas/
+PLAN.md
+
+# GPX files
+*.gpx
+
+# Python
+__pycache__/
+*.pyc
+.env
+.venv/
