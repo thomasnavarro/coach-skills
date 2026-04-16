@@ -1,0 +1,12 @@
+{
+  "name": "coach-skills",
+  "description": "Personal running and trail coach — Strava-synced, data-driven, minimal.",
+  "version": "2.0.0",
+  "author": {
+    "name": "Thomas Navarro"
+  },
+  "homepage": "https://github.com/thomasnavarro/coach-skills",
+  "repository": "https://github.com/thomasnavarro/coach-skills",
+  "license": "MIT",
+  "commands": "./.claude/commands"
+}
