@@ -1,116 +1,104 @@
 # coach-skills
 
-Scientifically-grounded running and trail coaching skills for AI agents —
-from athlete intake to race-day execution.
+Personal running and trail coach — Strava-synced, data-driven, minimal.
 
-`coach-skills` turns any Claude agent into an evidence-based coach for
-road runners (5k → marathon), trail runners (short → ultra), from first-time
-beginners to advanced athletes. Built around a skill-as-workflow philosophy —
-numbered steps, checkpoints, verification, and red flags — applied to
-endurance coaching.
+Plugin Claude Code qui transforme Claude en coach trail/running basé sur
+tes données réelles d'entraînement. Connecté à Strava, il calcule ta
+charge (ACWR), prescrit des sessions adaptées à ta phase d'entraînement,
+et produit des bilans hebdo et des plans race-day.
 
-## What's inside
+## Ce que ça fait
 
-- **19 skills** organized by training phase (Assess → Plan → Execute → Verify
-  → Recover → Race).
-- **3 specialist agents**: head coach, sports physiotherapist, sports
-  nutritionist.
-- **7 slash commands** to trigger the right workflow on demand.
-- **7 shared reference tables** — training zones, periodization models, race
-  distance profiles, common injuries, fueling tables, trail gear checklist,
-  athlete profile template.
-
-## The 19 skills
-
-### Assess
-- [`athlete-profiling`](skills/athlete-profiling/SKILL.md)
-- [`fitness-assessment-and-zones`](skills/fitness-assessment-and-zones/SKILL.md)
-- [`goal-setting-and-race-targeting`](skills/goal-setting-and-race-targeting/SKILL.md)
-
-### Plan
-- [`periodization-and-macrocycle`](skills/periodization-and-macrocycle/SKILL.md)
-- [`weekly-microcycle-design`](skills/weekly-microcycle-design/SKILL.md)
-- [`workout-prescription`](skills/workout-prescription/SKILL.md)
-- [`trail-specific-training`](skills/trail-specific-training/SKILL.md)
-- [`strength-and-conditioning`](skills/strength-and-conditioning/SKILL.md)
-
-### Execute
-- [`running-technique-and-form`](skills/running-technique-and-form/SKILL.md)
-- [`environmental-adaptation`](skills/environmental-adaptation/SKILL.md)
-
-### Verify
-- [`load-and-recovery-management`](skills/load-and-recovery-management/SKILL.md)
-- [`workout-feedback-and-analysis`](skills/workout-feedback-and-analysis/SKILL.md)
-
-### Recover
-- [`injury-prevention-and-rtr`](skills/injury-prevention-and-rtr/SKILL.md)
-- [`nutrition-and-hydration`](skills/nutrition-and-hydration/SKILL.md)
-- [`sleep-and-lifestyle`](skills/sleep-and-lifestyle/SKILL.md)
-
-### Race
-- [`taper-and-peaking`](skills/taper-and-peaking/SKILL.md)
-- [`race-day-execution`](skills/race-day-execution/SKILL.md)
-- [`post-race-recovery`](skills/post-race-recovery/SKILL.md)
-
-### Cross
-- [`mental-training-and-mindset`](skills/mental-training-and-mindset/SKILL.md)
-- [`using-coach-skills`](skills/using-coach-skills/SKILL.md) — meta skill, start here
+- **Sync Strava** — pull les 28 derniers jours d'activités, calcule
+  sRPE, ACWR, volume hebdo, et met à jour `ATHLETE.md` automatiquement.
+- **Prescription de sessions** — workout cards adaptées à la phase
+  (base, build, taper…), avec check de readiness (ACWR, dernière
+  activité, blessures).
+- **Debriefs** — analyse post-activité : exécuté vs planifié, HR vs
+  zone cible, insight actionable.
+- **Bilans hebdo** — ACWR + volume + readiness → décision green/yellow/red.
+- **Plan race-day** — pacing effort-based, fueling, kit, stratégie
+  mentale, contingencies.
 
 ## Slash commands
 
-| Command    | Purpose                                                        |
-|------------|----------------------------------------------------------------|
-| `/intake`  | Onboard a new athlete, produce `ATHLETE.md`                    |
-| `/plan`    | Build a dated periodized plan for a target race                |
-| `/workout` | Prescribe today's session (warm-up / main / cool-down)         |
-| `/debrief` | Post-workout analysis against the planned session              |
-| `/check-in`| Weekly load, recovery and readiness review                     |
-| `/taper`   | Produce the race-specific taper protocol                       |
-| `/race`    | Race-day pacing, fueling and mental strategy                   |
+| Command | Ce que ça fait |
+|---------|---------------|
+| `/sync` | Exécute `strava_sync.py`, résume les données mises à jour |
+| `/workout` | Prescrit la session du jour (warm-up / main / cool-down) |
+| `/debrief` | Analyse la dernière activité vs le plan |
+| `/check-in` | Bilan hebdo : charge, readiness, décision |
+| `/race` | Plan race-day complet → écrit `RACE-DAY.md` |
 
-## Specialist agents
+## Scripts
 
-- [`head-coach`](agents/head-coach.md) — orchestrates the full workflow.
-- [`physiotherapist`](agents/physiotherapist.md) — pain, injuries, biomechanics, return-to-run.
-- [`sports-nutritionist`](agents/sports-nutritionist.md) — periodized fueling, race-day strategy, RED-S screening.
+| Script | Rôle |
+|--------|------|
+| `scripts/strava-auth.py` | Setup OAuth Strava (une seule fois) |
+| `scripts/strava_sync.py` | Pull activités → met à jour `ATHLETE.md` |
+| `scripts/compute_load.py` | Module de calcul : sRPE, ACWR, volume, zones (importé par sync) |
+| `scripts/gpx_profile.py` | Analyse un fichier GPX : profil altimétrique, segments, montées |
 
-## Install
+## Structure
 
-### Claude Code
-
-Clone into your plugins directory (or use your team's marketplace):
-
-```bash
-git clone https://github.com/thomasnavarro/coach-skills ~/.claude/plugins/coach-skills
+```
+coach-skills/
+├── CLAUDE.md                  ← Persona coach + règles + protocoles
+├── ATHLETE.md                 ← Profil + zones + charge (auto-updated par /sync)
+├── PLAN.md                    ← Plan en cours (phase + semaine courante)
+├── .claude-plugin/
+│   └── plugin.json            ← Métadonnées plugin Claude Code
+├── .claude/
+│   └── commands/coach-skills/
+│       ├── sync.md
+│       ├── workout.md
+│       ├── debrief.md
+│       ├── check-in.md
+│       └── race.md
+├── scripts/
+│   ├── strava-auth.py
+│   ├── strava_sync.py
+│   ├── compute_load.py
+│   └── gpx_profile.py
+└── docs/                      ← Spec et plan d'implémentation
 ```
 
-Then in Claude Code, run `/intake` to get started — the meta skill
-[`using-coach-skills`](skills/using-coach-skills/SKILL.md) will walk you through
-the rest.
+## Setup
 
-### Any other Markdown-compatible agent
+### 1. Cloner et installer
 
-Point your agent's system prompt at `CLAUDE.md` at the repo root. Skills under
-`skills/*/SKILL.md` are surfaced by the `description` frontmatter — the agent
-picks the right one based on the user's intent.
+```bash
+git clone <repo-url> ~/.claude/plugins/coach-skills
+cd ~/.claude/plugins/coach-skills
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-## Design philosophy
+### 2. Connecter Strava
 
-- **Process, not prose.** Every skill is a workflow with numbered steps,
-  checkpoints and verification, not a textbook.
-- **Specific, verifiable, battle-tested, minimal** — the four quality gates
-  this project enforces.
-- **Honesty over optimism.** Skills flag overtraining, injury risk and RED-S
-  markers proactively. They refer athletes to qualified professionals when
-  needed — an agent is not a substitute for a physician or physiotherapist.
-- **Never invent metrics.** The coach only cites numbers the athlete provided
-  or that can be derived from them.
+```bash
+python scripts/strava-auth.py
+```
 
-## Contributing
+Le script guide l'OAuth : créer une app sur strava.com/settings/api,
+entrer client ID + secret, autoriser dans le navigateur. Les tokens
+sont stockés dans `scripts/.strava-tokens.json` (gitignored).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the quality bar and the SKILL.md
-anatomy. New skills must pass the four quality gates.
+### 3. Premier sync
 
-## License
+Dans Claude Code, lancer `/sync` pour tirer les données Strava et
+remplir `ATHLETE.md`. Ensuite `/check-in` pour le premier bilan.
+
+## Philosophie
+
+- **Données réelles, pas de théorie.** Tout chiffre vient de Strava
+  (via les scripts) ou de l'athlète. Claude ne calcule pas et n'invente
+  pas de métriques.
+- **Calculs dans Python, coaching dans Claude.** ACWR, sRPE, zones
+  sont calculés par du code. Claude interprète et prescrit.
+- **Minimal.** Un CLAUDE.md, un ATHLETE.md, un PLAN.md, 5 commands,
+  4 scripts. Pas de framework, pas de DB, pas de serveur.
+
+## Licence
 
 [MIT](LICENSE).
