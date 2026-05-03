@@ -2,17 +2,17 @@
 .claude/plans
 .claude/settings.local.json
 
-# Strava tokens (secrets)
+# Tokens (secrets)
 scripts/.strava-tokens.json
+scripts/.garmin-tokens.json
+scripts/.garmin-tokens/
 
 # Personal athlete data
 ATHLETE.md
 RACE-DAY.md
+coach-context.yaml
 
 # Internal dev docs
-docs/SPEC-v2.md
-docs/PLAN-implementation.md
-docs/ideas/
 PLAN.md
 
 # GPX files
