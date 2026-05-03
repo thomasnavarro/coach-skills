@@ -1,14 +1,19 @@
 Prescris la session du jour.
 
-1. Lis ATHLETE.md — zones, charge (ACWR, dernière activité), blessures.
-2. Lis PLAN.md — phase en cours, session prévue aujourd'hui.
-3. Vérifie la readiness :
-   - ACWR > 1.3 → propose un downgrade (voir downgrade table).
-   - Dernière activité quality < 48 h → pas de quality aujourd'hui.
-   - Blessure active → adapte ou annule.
-4. Prescris avec le format workout card (voir CLAUDE.md § Output formats) :
+1. Lis `coach-context.yaml` (compact) ou `ATHLETE.md` en fallback — zones, charge, sport, blessures.
+2. Lis `PLAN.md` — phase en cours, session prévue aujourd'hui. Détecte le sport de la séance.
+3. Vérifie la readiness (par ordre de priorité) :
+   - **HRV** : si status `poor` ou valeur < baseline −10% → downgrade vers Z1-Z2. Si < baseline −20% → repos.
+   - **Body Battery** matin < 25 → downgrade (Z1 seulement, 30 min max).
+   - **ACWR EWMA** > 1.3 → propose un downgrade (voir downgrade table CLAUDE.md).
+   - **Dernière séance qualité** < 72 h → pas de qualité (Z4-Z5) aujourd'hui.
+   - **Blessure active** → adapte ou annule.
+   - **Sommeil** < 5 h ou vie RPE ≥ 8 → downgrade vers 45 min Z2 + strides.
+4. Active le module sport (TRAIL/VTT, RUNNING, VÉLO DE ROUTE) depuis CLAUDE.md.
+5. Prescris avec le format **Fiche séance** (voir CLAUDE.md § Output formats) :
+   - Champ Sport + Terrain
    - Warm-up / Main set / Cool-down
-   - Zones HR (depuis ATHLETE.md) + RPE
-   - Durée totale
+   - Zones HR depuis ATHLETE.md + RPE
+   - Durée totale + DE km si trail/vtt/vélo
    - Cues terrain et fueling si > 75 min
-5. Mets à jour PLAN.md : session du jour = prescribed avec résumé.
+6. Mets à jour PLAN.md : session du jour = `prescribed` avec résumé.
