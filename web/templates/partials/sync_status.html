@@ -1,0 +1,15 @@
+<div class="sync-log"
+     hx-ext="sse"
+     sse-connect="/api/sync/status/{{ job_id }}"
+     sse-swap="beforeend"
+     hx-target="this">
+  <p class="sync-log__line sync-log__line--info">Démarrage de la synchronisation...</p>
+</div>
+<script>
+  // Auto-close sync panel when __done__ SSE message received
+  document.body.addEventListener('htmx:sseMessage', function(e) {
+    if (e.detail.data === '__done__') {
+      setTimeout(() => htmx.trigger('#main-content', 'reload-dashboard'), 500);
+    }
+  });
+</script>
