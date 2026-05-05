@@ -1,0 +1,111 @@
+{# ─── Macros ──────────────────────────────────────────────────────────────── #}
+{% macro format_duration(minutes) %}
+  {%- if minutes is none or minutes == '' -%}
+    —
+  {%- else -%}
+    {%- set m = minutes | int -%}
+    {%- if m >= 60 -%}
+      {{ (m // 60) }}h {{ (m % 60) }}min
+    {%- else -%}
+      {{ m }}min
+    {%- endif -%}
+  {%- endif -%}
+{% endmacro %}
+
+{% macro activity_emoji(type) %}
+  {%- if type == 'TrailRun' -%}🏔️
+  {%- elif type == 'Run' or type == 'Running' -%}🏃
+  {%- elif type == 'Ride' or type == 'Cycling' -%}🚴
+  {%- elif type == 'MountainBike' or type == 'MountainBiking' -%}🚵
+  {%- elif type == 'Walk' or type == 'Walking' -%}🚶
+  {%- elif type == 'Hike' or type == 'Hiking' -%}⛰️
+  {%- else -%}🏋️
+  {%- endif -%}
+{% endmacro %}
+
+{% macro row_class(activity, zones) %}
+  {%- set tiz = activity.get('time_in_zones', {}) -%}
+  {%- if tiz -%}
+    {%- set easy_s    = (tiz.get('z1', 0) | int) + (tiz.get('z2', 0) | int) -%}
+    {%- set gray_s    = tiz.get('z3', 0) | int -%}
+    {%- set quality_s = (tiz.get('z4', 0) | int) + (tiz.get('z5', 0) | int) -%}
+    {%- if easy_s >= gray_s and easy_s >= quality_s -%}
+      activity-row--easy
+    {%- elif gray_s >= easy_s and gray_s >= quality_s -%}
+      activity-row--gray
+    {%- else -%}
+      activity-row--quality
+    {%- endif -%}
+  {%- elif activity.get('avg_hr') and zones and zones.get('z4') -%}
+    {%- set hr = activity.get('avg_hr') | int -%}
+    {%- set z4_lo = zones.get('z4', [0, 0])[0] | int -%}
+    {%- set z3_lo = zones.get('z3', [0, 0])[0] | int -%}
+    {%- if hr >= z4_lo -%}
+      activity-row--quality
+    {%- elif hr >= z3_lo -%}
+      activity-row--gray
+    {%- else -%}
+      activity-row--easy
+    {%- endif -%}
+  {%- else -%}
+    activity-row--easy
+  {%- endif -%}
+{% endmacro %}
+
+{# ─── Activities list ─────────────────────────────────────────────────────── #}
+{% if not activities %}
+  <div class="empty-state" role="status">
+    <span class="empty-state__icon" aria-hidden="true">🏃</span>
+    <p class="empty-state__text">Aucune activité disponible.<br>Synchronisez Garmin pour charger vos données.</p>
+  </div>
+{% else %}
+  <div class="activity-list" role="list" aria-label="Liste des activités récentes">
+    {# Header row #}
+    <div class="activity-row activity-row__header" role="row" aria-hidden="true">
+      <span class="activity-row__stat">Date</span>
+      <span class="activity-row__type"></span>
+      <span class="activity-row__name">Activité</span>
+      <span class="activity-row__stat">km</span>
+      <span class="activity-row__stat">D+</span>
+      <span class="activity-row__stat">Durée</span>
+      <span class="activity-row__stat">FC moy</span>
+      <span class="activity-row__stat">sRPE</span>
+    </div>
+
+    {% for activity in activities %}
+      {%- set cls = row_class(activity, zones) | trim -%}
+      <div class="activity-row {{ cls }}" role="listitem">
+        <time class="activity-row__stat" datetime="{{ activity.get('date', '') }}">
+          {{ activity.get('date') | default('—') }}
+        </time>
+        <span class="activity-row__type" aria-hidden="true" title="{{ activity.get('type', '') }}">
+          {{ activity_emoji(activity.get('type', '')) }}
+        </span>
+        <span class="activity-row__name">{{ activity.get('name') | default(activity.get('type') | default('—')) }}</span>
+        <span class="activity-row__stat">
+          {% if activity.get('distance_km') is not none %}
+            {{ activity.get('distance_km') | round(1) }} km
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        <span class="activity-row__stat">
+          {% if activity.get('elevation_m') is not none and activity.get('elevation_m') != 0 %}
+            {{ activity.get('elevation_m') | int }} m
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        <span class="activity-row__stat">{{ format_duration(activity.get('duration_min')) }}</span>
+        <span class="activity-row__stat">
+          {% if activity.get('avg_hr') %}
+            {{ activity.get('avg_hr') | int }} bpm
+          {% else %}
+            —
+          {% endif %}
+        </span>
+        <span class="activity-row__stat">{{ activity.get('srpe') | default('—') }}</span>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

@@ -1,0 +1,212 @@
+{# ─── Macros ──────────────────────────────────────────────────────────────── #}
+{% macro format_duration(minutes) %}
+  {%- if minutes is none or minutes == '' -%}
+    —
+  {%- else -%}
+    {%- set m = minutes | int -%}
+    {%- if m >= 60 -%}
+      {{ (m // 60) }}h {{ (m % 60) }}min
+    {%- else -%}
+      {{ m }}min
+    {%- endif -%}
+  {%- endif -%}
+{% endmacro %}
+
+{% macro activity_emoji(type) %}
+  {%- if type == 'TrailRun' -%}🏔️
+  {%- elif type == 'Run' or type == 'Running' -%}🏃
+  {%- elif type == 'Ride' or type == 'Cycling' -%}🚴
+  {%- elif type == 'MountainBike' or type == 'MountainBiking' -%}🚵
+  {%- elif type == 'Walk' or type == 'Walking' -%}🚶
+  {%- elif type == 'Hike' or type == 'Hiking' -%}⛰️
+  {%- else -%}🏋️
+  {%- endif -%}
+{% endmacro %}
+
+{# ─── Missing data state ──────────────────────────────────────────────────── #}
+{% if ctx and ctx.get('_missing') %}
+<div class="empty-state" role="status">
+  <span class="empty-state__icon" aria-hidden="true">📡</span>
+  <p class="empty-state__text">Aucune donnée — lancez /sync pour synchroniser Garmin.</p>
+</div>
+
+{% else %}
+
+{# ─── 1. ACWR Card ─────────────────────────────────────────────────────────── #}
+{% set load = ctx.get('load', {}) if ctx else {} %}
+<section class="card {% if acwr_status == 'risk' %}card--warning{% elif acwr_status == 'high' %}card--danger{% endif %}" aria-label="Charge ACWR">
+  <div class="card__title">
+    ACWR EWMA
+    {% if acwr_status == 'ok' %}
+      <span class="badge badge--green">optimal</span>
+    {% elif acwr_status == 'risk' %}
+      <span class="badge badge--amber">risque élevé</span>
+    {% elif acwr_status == 'high' %}
+      <span class="badge badge--red">risque haut</span>
+    {% elif acwr_status == 'low' %}
+      <span class="badge badge--blue">sous-stimulé</span>
+    {% else %}
+      <span class="badge badge--gray">inconnu</span>
+    {% endif %}
+  </div>
+  <div class="card__body">
+    <div class="metric">
+      <span class="metric__value">{{ load.get('acwr_ewma') | default('—') }}</span>
+      <span class="metric__label">
+        DE {{ load.get('weekly_de_km') | default('—') }} km
+        · {{ load.get('weekly_km') | default('—') }} km
+        · {{ load.get('weekly_elevation_m') | default('—') }} m D+
+      </span>
+    </div>
+  </div>
+</section>
+
+{# ─── 2. Wellness Card ────────────────────────────────────────────────────── #}
+{% set wellness = ctx.get('wellness', {}) if ctx else {} %}
+<section class="card" aria-label="Bien-être">
+  <div class="card__title">
+    Wellness
+    {% if wellness.get('date') %}
+      <time datetime="{{ wellness.get('date') }}" class="card__subtitle">{{ wellness.get('date') }}</time>
+    {% endif %}
+  </div>
+  <div class="card__body">
+    <div class="wellness-grid">
+      <div class="wellness-item">
+        <span class="wellness-item__label">HRV</span>
+        <span class="wellness-item__value">
+          {{ wellness.get('hrv_ms') | default('—') }} ms
+          {% set hrv_status = wellness.get('hrv_status') %}
+          {% if hrv_status == 'balanced' %}
+            <span class="badge badge--green">équilibré</span>
+          {% elif hrv_status == 'unbalanced' %}
+            <span class="badge badge--amber">déséquilibré</span>
+          {% elif hrv_status == 'poor' %}
+            <span class="badge badge--red">faible</span>
+          {% endif %}
+        </span>
+      </div>
+      <div class="wellness-item">
+        <span class="wellness-item__label">Disponibilité entraînement</span>
+        <span class="wellness-item__value">{{ wellness.get('training_readiness') | default('—') }}%</span>
+      </div>
+      <div class="wellness-item">
+        <span class="wellness-item__label">Body Battery</span>
+        <span class="wellness-item__value">
+          {% set bb = wellness.get('body_battery_morning') %}
+          {% if bb is not none %}
+            <div class="wellness-bar" role="progressbar" aria-valuenow="{{ bb }}" aria-valuemin="0" aria-valuemax="100" aria-label="Body Battery {{ bb }}%">
+              <div class="wellness-bar__fill {% if bb >= 60 %}wellness-bar__fill--green{% elif bb >= 30 %}wellness-bar__fill--amber{% else %}wellness-bar__fill--red{% endif %}"
+                   style="width: {{ bb }}%"></div>
+            </div>
+            {{ bb }}%
+          {% else %}
+            —
+          {% endif %}
+        </span>
+      </div>
+      <div class="wellness-item">
+        <span class="wellness-item__label">Sommeil</span>
+        <span class="wellness-item__value">
+          {{ wellness.get('sleep_hours') | default('—') }}h
+          {% if wellness.get('sleep_score') %} / score {{ wellness.get('sleep_score') }}{% endif %}
+        </span>
+      </div>
+      <div class="wellness-item">
+        <span class="wellness-item__label">Stress</span>
+        <span class="wellness-item__value">{{ wellness.get('stress') | default('—') }}/100</span>
+      </div>
+      <div class="wellness-item">
+        <span class="wellness-item__label">SpO₂</span>
+        <span class="wellness-item__value">{{ wellness.get('spo2') | default('—') }}%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ─── 3. Distribution 80/20 Card ──────────────────────────────────────────── #}
+{% set dist = ctx.get('intensity_distribution_7d', {}) if ctx else {} %}
+{% set easy_pct   = dist.get('easy_pct',    0) | float %}
+{% set gray_pct   = dist.get('gray_pct',    0) | float %}
+{% set quality_pct = dist.get('quality_pct', 0) | float %}
+<section class="card" aria-label="Distribution d'intensité 7 jours">
+  <div class="card__title">
+    Distribution 7j
+    {% if easy_pct >= 80 %}
+      <span class="badge badge--green">✓ polarisé</span>
+    {% elif gray_pct > 20 %}
+      <span class="badge badge--amber">⚠ zone grise</span>
+    {% elif quality_pct > 25 %}
+      <span class="badge badge--red">⚠ charge anaérobie</span>
+    {% else %}
+      <span class="badge badge--gray">—</span>
+    {% endif %}
+  </div>
+  <div class="card__body">
+    <div class="dist-bar" aria-label="Distribution : facile {{ easy_pct | round(1) }}%, zone grise {{ gray_pct | round(1) }}%, qualité {{ quality_pct | round(1) }}%">
+      <div class="dist-bar__track">
+        <div class="dist-bar__easy"    style="width: {{ easy_pct | round(1) }}%"></div>
+        <div class="dist-bar__gray"    style="width: {{ gray_pct | round(1) }}%"></div>
+        <div class="dist-bar__quality" style="width: {{ quality_pct | round(1) }}%"></div>
+      </div>
+      <div class="dist-bar__labels">
+        <span class="dist-bar__label">Facile {{ easy_pct | round(1) }}%</span>
+        <span class="dist-bar__label">Zone grise {{ gray_pct | round(1) }}%</span>
+        <span class="dist-bar__label">Qualité {{ quality_pct | round(1) }}%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ─── 4. Dernière activité Card ───────────────────────────────────────────── #}
+{% set last = ctx.get('last_activity', {}) if ctx else {} %}
+{% if last %}
+<section class="card" aria-label="Dernière activité">
+  <div class="card__title">Dernière activité</div>
+  <div class="card__body">
+    <div class="activity-row">
+      <span class="activity-row__type" aria-hidden="true">{{ activity_emoji(last.get('type', '')) }}</span>
+      <div class="activity-row__name">
+        <strong>{{ last.get('type') | default('—') }}</strong>
+        {% if last.get('name') %} — {{ last.get('name') }}{% endif %}
+        {% if last.get('date') %}
+          <time datetime="{{ last.get('date') }}" class="activity-row__date"> · {{ last.get('date') }}</time>
+        {% endif %}
+      </div>
+      <div class="activity-row__stats">
+        <span class="activity-row__stat">{{ last.get('distance_km') | default('—') }} km</span>
+        {% if last.get('elevation_m') %}
+          <span class="activity-row__stat">{{ last.get('elevation_m') }} m D+</span>
+        {% endif %}
+        <span class="activity-row__stat">{{ format_duration(last.get('duration_min')) }}</span>
+        {% if last.get('avg_hr') %}
+          <span class="activity-row__stat">FC {{ last.get('avg_hr') }} bpm</span>
+        {% endif %}
+        {% if last.get('srpe') %}
+          <span class="activity-row__stat">sRPE {{ last.get('srpe') }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ─── 5. Race Countdown Card ──────────────────────────────────────────────── #}
+{% set race = ctx.get('race', {}) if ctx else {} %}
+{% if race_days is not none and race %}
+<section class="race-card card {% if race_days < 14 %}card--warning{% endif %}" aria-label="Compte à rebours course">
+  <div class="race-card__header card__title">{{ race.get('name') | default('Course') }}</div>
+  <div class="card__body">
+    <div class="race-card__days metric">
+      <span class="metric__value">J-{{ race_days }}</span>
+    </div>
+    <p class="race-card__subtitle">
+      {% if race.get('distance_km') %}{{ race.get('distance_km') }} km{% endif %}
+      {% if race.get('elevation_m') %} · {{ race.get('elevation_m') }} m D+{% endif %}
+      {% if race.get('objective') %} · {{ race.get('objective') }}{% endif %}
+    </p>
+  </div>
+</section>
+{% endif %}
+
+{% endif %}{# end _missing check #}
