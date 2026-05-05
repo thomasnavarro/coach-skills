@@ -1,0 +1,19 @@
+<div class="sync-overlay__header">
+  <span class="sync-overlay__title">Synchronisation Garmin</span>
+  <button class="sync-overlay__close"
+          onclick="this.closest('.sync-overlay').classList.remove('sync-overlay--open')"
+          aria-label="Fermer">✕</button>
+</div>
+<div class="sync-overlay__body">
+  <p class="sync-overlay__hint">
+    La synchronisation Garmin Connect peut prendre 30–60 secondes.
+    Les activités des 28 derniers jours seront importées.
+  </p>
+  <button class="sync-btn sync-btn--start"
+          hx-post="/api/sync"
+          hx-target=".sync-overlay"
+          hx-swap="innerHTML"
+          hx-indicator=".sync-btn--start">
+    ▶ Démarrer la sync
+  </button>
+</div>
