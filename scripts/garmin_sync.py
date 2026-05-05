@@ -240,14 +240,13 @@ def fetch_wellness_today(client) -> dict | None:  # craftsman-ignore: PY002
     # Body Battery
     try:
         bb_data = client.get_body_battery(today, today)
-        if bb_data:
-            # Returns list of [timestamp_ms, value] pairs
-            values = [v[1] for v in (bb_data or []) if v and len(v) > 1 and v[1] is not None]
-            wellness["body_battery_morning"] = max(values) if values else None
-            wellness["body_battery_current"] = values[-1] if values else None
-        else:
-            wellness["body_battery_morning"] = None
-            wellness["body_battery_current"] = None
+        values = []
+        for entry in (bb_data or []):
+            for pair in entry.get("bodyBatteryValuesArray", []):
+                if pair and len(pair) > 1 and pair[1] is not None:
+                    values.append(pair[1])
+        wellness["body_battery_morning"] = max(values) if values else None
+        wellness["body_battery_current"] = values[-1] if values else None
     except Exception:
         wellness["body_battery_morning"] = None
         wellness["body_battery_current"] = None
