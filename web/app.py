@@ -106,9 +106,8 @@ async def index(request: Request) -> HTMLResponse:
     """Main dashboard page."""
     ctx = data.load_coach_context()
     tpl_ctx = _build_dashboard_ctx(ctx)
-    tpl_ctx["request"] = request
     tpl_ctx["active_tab"] = "dashboard"
-    return templates.TemplateResponse("base.html", tpl_ctx)
+    return templates.TemplateResponse(request, "base.html", tpl_ctx)
 
 
 @app.get("/partials/dashboard", response_class=HTMLResponse)
@@ -116,8 +115,7 @@ async def partial_dashboard(request: Request) -> HTMLResponse:
     """Dashboard partial for HTMX swap."""
     ctx = data.load_coach_context()
     tpl_ctx = _build_dashboard_ctx(ctx)
-    tpl_ctx["request"] = request
-    return templates.TemplateResponse("partials/dashboard.html", tpl_ctx)
+    return templates.TemplateResponse(request, "partials/dashboard.html", tpl_ctx)
 
 
 @app.get("/partials/charts", response_class=HTMLResponse)
@@ -127,11 +125,9 @@ async def partial_charts(request: Request) -> HTMLResponse:
     activities = data.load_athlete_activities()
     chart_data = data.build_chart_data(activities, ctx)
     return templates.TemplateResponse(
+        request,
         "partials/charts.html",
-        {
-            "request": request,
-            "chart_data_json": json.dumps(chart_data, ensure_ascii=False),
-        },
+        {"chart_data_json": json.dumps(chart_data, ensure_ascii=False)},
     )
 
 
@@ -144,12 +140,9 @@ async def partial_plan(request: Request) -> HTMLResponse:
         markdown.markdown(raw, extensions=["tables", "nl2br"]) if raw else ""
     )
     return templates.TemplateResponse(
+        request,
         "partials/plan.html",
-        {
-            "request": request,
-            "plan_html": plan_html,
-            "plan_missing": plan_missing,
-        },
+        {"plan_html": plan_html, "plan_missing": plan_missing},
     )
 
 
@@ -160,12 +153,9 @@ async def partial_activities(request: Request) -> HTMLResponse:
     activities = data.load_athlete_activities()
     zones = ctx.get("zones", {})
     return templates.TemplateResponse(
+        request,
         "partials/activities.html",
-        {
-            "request": request,
-            "activities": activities,
-            "zones": zones,
-        },
+        {"activities": activities, "zones": zones},
     )
 
 
@@ -173,11 +163,9 @@ async def partial_activities(request: Request) -> HTMLResponse:
 async def partial_sync_panel(request: Request) -> HTMLResponse:
     """Sync panel partial (no data context required)."""
     return templates.TemplateResponse(
+        request,
         "partials/sync_panel.html",
-        {
-            "request": request,
-            "sync_running": sync.is_sync_running(),
-        },
+        {"sync_running": sync.is_sync_running()},
     )
 
 
@@ -195,11 +183,9 @@ async def api_sync_start(
         raise HTTPException(status_code=409, detail="Sync already running")
 
     return templates.TemplateResponse(
+        request,
         "partials/sync_status.html",
-        {
-            "request": request,
-            "job_id": job_id,
-        },
+        {"job_id": job_id},
     )
 
 
