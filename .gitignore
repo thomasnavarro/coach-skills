@@ -1,6 +1,7 @@
 # Claude Code
 .claude/plans
 .claude/settings.local.json
+.claude/worktrees/
 
 # Tokens (secrets)
 scripts/.strava-tokens.json
