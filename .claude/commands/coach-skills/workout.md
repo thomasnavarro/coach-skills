@@ -1,5 +1,8 @@
 Prescris la session du jour.
 
+> Si `coach-context.yaml` absent → lancer `/sync` d'abord.
+> Si `PLAN.md` absent ou sans session planifiée → demander oralement : "Quel type de séance aujourd'hui ?"
+
 1. Lis `coach-context.yaml` (compact) ou `ATHLETE.md` en fallback — zones, charge, sport, blessures.
 2. Lis `PLAN.md` — phase en cours, session prévue aujourd'hui. Détecte le sport de la séance.
 3. Vérifie la readiness (par ordre de priorité) :
@@ -16,4 +19,5 @@ Prescris la session du jour.
    - Zones HR depuis ATHLETE.md + RPE
    - Durée totale + DE km si trail/vtt/vélo
    - Cues terrain et fueling si > 75 min
-6. Mets à jour PLAN.md : session du jour = `prescribed` avec résumé.
+6. Écris la fiche dans `sessions/fiches/SEANCE-YYYY-MM-DD-description.md` (kebab-case, description courte).
+7. Mets à jour PLAN.md : session du jour = `prescribed` avec résumé.

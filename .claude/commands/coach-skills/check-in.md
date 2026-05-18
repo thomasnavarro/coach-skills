@@ -1,5 +1,8 @@
 Bilan hebdomadaire — charge, readiness, décision.
 
+> Si `coach-context.yaml` absent → lancer `/sync` d'abord.
+> Si `PLAN.md` absent → faire le bilan de charge seul, sans comparaison planifié/réalisé.
+
 1. Lis `coach-context.yaml` (compact) ou `ATHLETE.md` en fallback — charge 28 jours, ACWR, volume semaine, activités récentes, wellness.
 2. Lis `PLAN.md` — semaine courante (sessions done / skipped / planned).
 3. Évalue dans cet ordre :

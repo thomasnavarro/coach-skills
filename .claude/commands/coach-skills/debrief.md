@@ -1,5 +1,8 @@
 Analyse ma dernière activité.
 
+> Si `coach-context.yaml` absent ou vide → lancer `/sync` d'abord.
+> Si `PLAN.md` absent → continuer sans comparaison planifié/réalisé, noter "séance non planifiée".
+
 1. Lis `coach-context.yaml` (compact) ou `ATHLETE.md` en fallback → dernière entrée `recent_activities`.
 2. Lis `PLAN.md` → session prévue correspondante (par date ou type).
 3. Compare exécuté vs planifié :
@@ -18,4 +21,5 @@ Analyse ma dernière activité.
    - Distribution zones + polarisation (ok/nok)
    - sRPE = durée × RPE
    - Un insight actionable (pas un résumé — une leçon)
-6. Mets à jour PLAN.md : session = `done` avec résumé exécuté.
+6. Écris le débrief dans `sessions/debriefs/YYYY-MM-DD-{activite}.md` (kebab-case).
+7. Mets à jour PLAN.md : session = `done` avec résumé exécuté.

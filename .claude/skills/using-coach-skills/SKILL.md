@@ -34,7 +34,7 @@ L'athlète arrive
 1. **Lire `coach-context.yaml`** en premier (fichier compact ~400 tokens, généré par `/sync`).
    - Fallback : lire `ATHLETE.md` si `coach-context.yaml` absent ou trop ancien.
 2. **Lire `PLAN.md`** pour la phase et le planning de la semaine.
-3. Si `load.updated` dans ATHLETE.md est > 2 jours, suggérer `/sync` d'abord.
+3. Si `generated` dans `coach-context.yaml` > 48 h ou fichier absent → suggérer `/sync` d'abord.
 4. Ne jamais inventer de métriques — tout vient de `coach-context.yaml` / `ATHLETE.md` ou de l'athlète.
 
 ## Référence rapide
@@ -54,17 +54,15 @@ L'athlète arrive
 | `coach-context.yaml` | Contexte compact session start (~400 tokens) | `garmin_sync.py` |
 | `ATHLETE.md` | Profil complet, zones, métriques, activités 28j | `garmin_sync.py` (YAML) + coach (notes) |
 | `PLAN.md` | Phase, planning semaine, sessions structurées | Coach uniquement |
-| `RACE-DAY.md` | Plan race-day complet | `/race` |
+| `sessions/fiches/SEANCE-*.md` | Fiches de séance prescrites | `/workout` |
+| `sessions/debriefs/YYYY-MM-DD-*.md` | Debriefs d'activités | `/debrief` |
+| `sessions/debriefs/RACE-DAY-{name}.md` | Plan race-day complet | `/race` |
+| `data/gpx/` | Fichiers GPX de parcours | Manuel |
 | `CLAUDE.md` | Protocole coaching, modules sport, templates | Développeur |
 
 ## Sports supportés
 
-| Sport | Détection automatique | DE (Minetti) |
-|-------|-----------------------|--------------|
-| Trail | TrailRun, Hike | km + D+/100 |
-| Running | Run, Walk | km |
-| VTT | MountainBike | km + D+/100 |
-| Vélo de route | Ride | km/3 + D+/100 |
+Voir CLAUDE.md § Sports supportés pour les formules DE (Minetti) et la détection automatique.
 
 ## Garde-fous
 

@@ -9,14 +9,23 @@ scripts/.garmin-tokens/
 
 # Personal athlete data
 ATHLETE.md
-RACE-DAY.md
 coach-context.yaml
+
+# Session files (fiches, debriefs, race plans)
+sessions/*
+!sessions/fiches/.gitkeep
+!sessions/debriefs/.gitkeep
 
 # Internal dev docs
 PLAN.md
 
+# Race data (Garmin/Strava JSON exports)
+data/races/*
+!data/races/.gitkeep
+
 # GPX files
 *.gpx
+!data/gpx/.gitkeep
 
 # Python
 __pycache__/

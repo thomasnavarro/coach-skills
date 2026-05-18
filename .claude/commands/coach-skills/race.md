@@ -34,4 +34,4 @@ Plan race-day complet.
 
    **Contingencies** : météo chaude/froide/pluie, GI distress, crampes, moral bas.
 
-6. Écris le plan dans `RACE-DAY.md` à la racine du projet. Indiquer en tête de fichier la source des données officielles (URL + date de consultation).
+6. Écris le plan dans `sessions/debriefs/RACE-DAY-{name}.md`. Indiquer en tête de fichier la source des données officielles (URL + date de consultation).
