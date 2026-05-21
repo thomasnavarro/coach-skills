@@ -1,0 +1,244 @@
+{# Chart data injected as JSON — read by inline script below #}
+<script type="application/json" id="chartData">{{ chart_data_json | safe }}</script>
+
+<div class="charts-page">
+
+  {# ─── 1. Charge 28 jours ─────────────────────────────────────────────── #}
+  <section class="chart-container" aria-label="Charge 28 jours">
+    <h2 class="chart-container__title">Charge 28 jours</h2>
+    <canvas class="chart-canvas" id="chartLoad" aria-label="Graphique de charge sur 28 jours" role="img"></canvas>
+  </section>
+
+  {# ─── 2. Volume hebdomadaire ─────────────────────────────────────────── #}
+  <section class="chart-container" aria-label="Volume hebdomadaire">
+    <h2 class="chart-container__title">Volume hebdomadaire</h2>
+    <canvas class="chart-canvas" id="chartVolume" aria-label="Graphique de volume hebdomadaire" role="img"></canvas>
+  </section>
+
+  {# ─── 3. Jauge HRV (card, pas de canvas) ────────────────────────────── #}
+  <section class="chart-container" aria-label="HRV">
+    <h3 class="chart-container__title">HRV</h3>
+    <div id="hrvCard">
+      {# Populated by script below after data is parsed #}
+    </div>
+  </section>
+
+  {# ─── 4. Distribution par semaine ───────────────────────────────────── #}
+  <section class="chart-container" aria-label="Distribution d'intensité par semaine">
+    <h2 class="chart-container__title">Distribution par semaine</h2>
+    <canvas class="chart-canvas" id="chartDist" aria-label="Graphique de distribution d'intensité par semaine" role="img"></canvas>
+  </section>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // ── Parse chart data ──────────────────────────────────────────────────
+  var rawEl = document.getElementById('chartData');
+  var data = {};
+  try {
+    data = JSON.parse(rawEl.textContent);
+  } catch (e) {
+    console.error('Impossible de parser chartData:', e);
+  }
+
+  // ── Global Chart.js defaults (dark theme) ────────────────────────────
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = 'rgba(148,163,184,0.1)';
+  Chart.defaults.backgroundColor = 'transparent';
+
+  var gridColor = 'rgba(148,163,184,0.1)';
+
+  // ── 1. Charge 28 jours ───────────────────────────────────────────────
+  var loadCanvas = document.getElementById('chartLoad');
+  if (loadCanvas && data.days && data.days.length) {
+    var days = data.days || [];
+    var dayLabels = days.map(function (d) { return d.date || ''; });
+    var srpeValues = days.map(function (d) { return d.srpe || 0; });
+    var chronic = data.chronic_ewma || 0;
+    var lowerLimit = dayLabels.map(function () { return chronic * 0.8; });
+    var upperLimit = dayLabels.map(function () { return chronic * 1.3; });
+
+    new Chart(loadCanvas, {
+      type: 'line',
+      data: {
+        labels: dayLabels,
+        datasets: [
+          {
+            label: 'sRPE journalier',
+            data: srpeValues,
+            borderColor: '#3b82f6',
+            backgroundColor: 'transparent',
+            fill: false,
+            tension: 0.3,
+            pointRadius: 3
+          },
+          {
+            label: 'Limite inf. (×0.8)',
+            data: lowerLimit,
+            borderColor: '#94a3b8',
+            backgroundColor: 'transparent',
+            fill: false,
+            borderDash: [5, 5],
+            pointRadius: 0
+          },
+          {
+            label: 'Zone optimale (×1.3)',
+            data: upperLimit,
+            borderColor: '#22c55e',
+            backgroundColor: 'rgba(34,197,94,0.08)',
+            fill: '-1',
+            borderDash: [5, 5],
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            ticks: {
+              maxTicksLimit: 5,
+              callback: function (val, idx) {
+                return idx % 7 === 0 ? dayLabels[idx] : '';
+              }
+            }
+          },
+          y: {
+            grid: { color: gridColor },
+            min: 0
+          }
+        }
+      }
+    });
+  }
+
+  // ── 2. Volume hebdomadaire ────────────────────────────────────────────
+  var volumeCanvas = document.getElementById('chartVolume');
+  if (volumeCanvas && data.weeks && data.weeks.length) {
+    var weeks = data.weeks || [];
+    var weekLabels = weeks.map(function (w) { return w.label || ''; });
+    var kmValues   = weeks.map(function (w) { return w.km || 0; });
+    var deValues   = weeks.map(function (w) { return w.de_km || 0; });
+
+    new Chart(volumeCanvas, {
+      type: 'bar',
+      data: {
+        labels: weekLabels,
+        datasets: [
+          {
+            label: 'km',
+            data: kmValues,
+            backgroundColor: '#3b82f6',
+            borderRadius: 4
+          },
+          {
+            label: 'DE km',
+            data: deValues,
+            backgroundColor: '#f97316',
+            borderRadius: 4
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        },
+        scales: {
+          x: { grid: { color: gridColor } },
+          y: {
+            grid: { color: gridColor },
+            min: 0
+          }
+        }
+      }
+    });
+  }
+
+  // ── 3. Jauge HRV ─────────────────────────────────────────────────────
+  var hrvCard = document.getElementById('hrvCard');
+  if (hrvCard) {
+    var hrv = data.hrv_ms;
+    var hrvStatus = data.hrv_status || null;
+    var badgeClass = 'badge--gray';
+    var badgeLabel = 'N/A';
+    if (hrvStatus === 'balanced') {
+      badgeClass = 'badge--green';
+      badgeLabel = 'équilibré';
+    } else if (hrvStatus === 'unbalanced') {
+      badgeClass = 'badge--amber';
+      badgeLabel = 'déséquilibré';
+    } else if (hrvStatus === 'poor') {
+      badgeClass = 'badge--red';
+      badgeLabel = 'faible';
+    }
+    hrvCard.innerHTML =
+      '<div class="metric">' +
+        '<span class="metric__value">' + (hrv !== null && hrv !== undefined ? hrv : '—') + '</span>' +
+        '<sup class="metric__unit">ms</sup>' +
+      '</div>' +
+      '<span class="badge ' + badgeClass + '">' + badgeLabel + '</span>';
+  }
+
+  // ── 4. Distribution par semaine ───────────────────────────────────────
+  var distCanvas = document.getElementById('chartDist');
+  if (distCanvas && data.weeks && data.weeks.length) {
+    var dWeeks = data.weeks || [];
+    var dLabels  = dWeeks.map(function (w) { return w.label || ''; });
+    var easyVals = dWeeks.map(function (w) { return w.easy_pct || 0; });
+    var grayVals = dWeeks.map(function (w) { return w.gray_pct || 0; });
+    var qualVals = dWeeks.map(function (w) { return w.quality_pct || 0; });
+
+    new Chart(distCanvas, {
+      type: 'bar',
+      data: {
+        labels: dLabels,
+        datasets: [
+          {
+            label: 'Facile',
+            data: easyVals,
+            backgroundColor: '#22c55e'
+          },
+          {
+            label: 'Zone grise',
+            data: grayVals,
+            backgroundColor: '#f59e0b'
+          },
+          {
+            label: 'Qualité',
+            data: qualVals,
+            backgroundColor: '#ef4444'
+          }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        },
+        scales: {
+          x: {
+            grid: { color: gridColor },
+            stacked: true,
+            min: 0,
+            max: 100,
+            ticks: {
+              callback: function (val) { return val + '%'; }
+            }
+          },
+          y: {
+            grid: { color: gridColor },
+            stacked: true
+          }
+        }
+      }
+    });
+  }
+});
+</script>

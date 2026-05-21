@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Coach endurance — tableau de bord d'entraînement">
+  <title>Coach Endurance</title>
+  <link rel="manifest" href="/static/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="app-header" role="banner">
+    <span class="app-header__title">Coach Endurance</span>
+    <div class="app-header__actions">
+      {% if acwr_status == "risk" %}
+        <span class="badge badge--amber" aria-label="Charge élevée">ACWR ⚠</span>
+      {% elif acwr_status == "high" %}
+        <span class="badge badge--red" aria-label="Charge très élevée">ACWR !</span>
+      {% elif acwr_status == "low" %}
+        <span class="badge badge--blue" aria-label="Sous-stimulé">ACWR ↓</span>
+      {% elif acwr_status == "ok" %}
+        <span class="badge badge--green" aria-label="Charge optimale">ACWR ✓</span>
+      {% else %}
+        <span class="badge badge--gray" aria-label="ACWR inconnu">ACWR —</span>
+      {% endif %}
+      <button
+        class="sync-btn"
+        aria-label="Synchroniser Garmin"
+        hx-post="/api/sync/open"
+        hx-target="#sync-overlay"
+        hx-swap="innerHTML"
+        hx-on::after-request="document.getElementById('sync-overlay').classList.add('sync-overlay--open')">
+        ⟳ Sync
+      </button>
+    </div>
+  </header>
+
+  <div class="staleness-banner" role="alert" {% if not staleness_warning %}hidden{% endif %}>
+    ⚠ Données &gt; 48h — pensez à synchroniser
+  </div>
+
+  <div id="sync-overlay" class="sync-overlay" role="dialog" aria-modal="true" aria-label="Synchronisation Garmin">
+    {% include "partials/sync_panel.html" %}
+  </div>
+
+  <main id="main-content" class="app-main">
+    {% include "partials/dashboard.html" %}
+  </main>
+
+  <nav class="app-nav" role="navigation" aria-label="Navigation principale">
+    <a
+      class="app-nav__item {% if active_tab == 'dashboard' %}app-nav__item--active{% endif %}"
+      href="/"
+      hx-get="/partials/dashboard"
+      hx-target="#main-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      aria-label="Tableau de bord"
+      {% if active_tab == 'dashboard' %}aria-current="page"{% endif %}>
+      <span class="app-nav__icon" aria-hidden="true">🏠</span>
+      <span class="app-nav__label">Dashboard</span>
+    </a>
+    <a
+      class="app-nav__item {% if active_tab == 'charts' %}app-nav__item--active{% endif %}"
+      href="/charts"
+      hx-get="/partials/charts"
+      hx-target="#main-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      aria-label="Graphiques"
+      {% if active_tab == 'charts' %}aria-current="page"{% endif %}>
+      <span class="app-nav__icon" aria-hidden="true">📈</span>
+      <span class="app-nav__label">Graphes</span>
+    </a>
+    <a
+      class="app-nav__item {% if active_tab == 'plan' %}app-nav__item--active{% endif %}"
+      href="/plan"
+      hx-get="/partials/plan"
+      hx-target="#main-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      aria-label="Plan d'entraînement"
+      {% if active_tab == 'plan' %}aria-current="page"{% endif %}>
+      <span class="app-nav__icon" aria-hidden="true">📋</span>
+      <span class="app-nav__label">Plan</span>
+    </a>
+    <a
+      class="app-nav__item {% if active_tab == 'activities' %}app-nav__item--active{% endif %}"
+      href="/activities"
+      hx-get="/partials/activities"
+      hx-target="#main-content"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+      aria-label="Activités récentes"
+      {% if active_tab == 'activities' %}aria-current="page"{% endif %}>
+      <span class="app-nav__icon" aria-hidden="true">🏃</span>
+      <span class="app-nav__label">Activités</span>
+    </a>
+  </nav>
+
+  <!-- CDN scripts -->
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"
+          integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+"
+          crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- Service Worker registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/static/sw.js').catch(function (err) {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
